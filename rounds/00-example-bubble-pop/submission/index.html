@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Bubble Pop</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #000;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ── Audio ─────────────────────────────────────────────────────────────────────
+
+let audioCtx;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playPop(radius) {
+  const ac  = getAudio();
+  const t   = ac.currentTime;
+  const dur = 0.14;
+
+  // Short burst of filtered white noise — classic bubble pop
+  const bufLen = Math.ceil(ac.sampleRate * dur);
+  const buf    = ac.createBuffer(1, bufLen, ac.sampleRate);
+  const data   = buf.getChannelData(0);
+  for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+
+  // Bigger bubbles → lower pitch
+  const freq = Math.max(250, 1300 - radius * 7);
+
+  const filt = ac.createBiquadFilter();
+  filt.type = 'bandpass';
+  filt.Q.value = 2.2;
+  filt.frequency.setValueAtTime(freq, t);
+  filt.frequency.exponentialRampToValueAtTime(freq * 0.28, t + dur);
+
+  const gain = ac.createGain();
+  gain.gain.setValueAtTime(0.35, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+  src.connect(filt);
+  filt.connect(gain);
+  gain.connect(ac.destination);
+
+  src.start(t);
+  src.stop(t + dur);
+}
+
+// ── Colours ───────────────────────────────────────────────────────────────────
+
+const HUES = [200, 220, 245, 270, 310, 340, 18, 148, 178];
+
+function makeColor() {
+  const h = HUES[Math.floor(Math.random() * HUES.length)];
+  const s = (38 + Math.random() * 22).toFixed(1);  // muted
+  const l = (50 + Math.random() * 16).toFixed(1);  // not too bright
+  return { h, s, l };
+}
+
+function hsla(c, a) {
+  return `hsla(${c.h},${c.s}%,${c.l}%,${a})`;
+}
+
+// ── Bubble ────────────────────────────────────────────────────────────────────
+
+class Bubble {
+  constructor(scattered = false) {
+    this.r      = 22 + Math.random() * 58;
+    this.x      = this.r + Math.random() * (canvas.width  - this.r * 2);
+    this.y      = scattered
+                    ? Math.random() * canvas.height
+                    : canvas.height + this.r + Math.random() * 120;
+    this.vy     = -(0.35 + Math.random() * 1.1);
+    this.vx     = (Math.random() - 0.5) * 0.35;
+    this.phase  = Math.random() * Math.PI * 2;
+    this.wAmp   = 0.18 + Math.random() * 0.45;
+    this.wSpeed = 0.014 + Math.random() * 0.018;
+    this.lw     = 1.4 + Math.random() * 2;
+    this.color  = makeColor();
+    this.age    = 0;
+  }
+
+  update() {
+    this.age++;
+    this.y += this.vy;
+    this.x += this.vx + Math.sin(this.age * this.wSpeed + this.phase) * this.wAmp;
+  }
+
+  draw() {
+    const { x, y, r, color, lw } = this;
+    ctx.save();
+
+    // Thin translucent fill
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = hsla(color, 0.07);
+    ctx.fill();
+
+    // Coloured outline
+    ctx.strokeStyle = hsla(color, 0.82);
+    ctx.lineWidth   = lw;
+    ctx.stroke();
+
+    // Specular highlight — soft radial gradient upper-left
+    const hlx  = x - r * 0.31;
+    const hly  = y - r * 0.33;
+    const grad = ctx.createRadialGradient(hlx, hly, 0, hlx, hly, r * 0.52);
+    grad.addColorStop(0,   'rgba(255,255,255,0.24)');
+    grad.addColorStop(0.5, 'rgba(255,255,255,0.07)');
+    grad.addColorStop(1,   'rgba(255,255,255,0)');
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Thin crescent rim highlight at top
+    ctx.beginPath();
+    ctx.arc(x, y, r - lw * 0.5, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.lineWidth   = lw * 1.2;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  contains(px, py) {
+    return Math.hypot(px - this.x, py - this.y) <= this.r;
+  }
+
+  offscreen() {
+    return this.y < -this.r - 60;
+  }
+}
+
+// ── Pop effect ────────────────────────────────────────────────────────────────
+
+class PopEffect {
+  constructor(x, y, r, color) {
+    this.x    = x;
+    this.y    = y;
+    this.r    = r;
+    this.color = color;
+    this.age  = 0;
+    this.dur  = 22;
+
+    const count = 5 + Math.floor(r / 14);
+    this.pts = [];
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+      const spd = 1.2 + Math.random() * (r / 18);
+      this.pts.push({
+        x:  x + Math.cos(a) * r * 0.75,
+        y:  y + Math.sin(a) * r * 0.75,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        pr: 1.5 + Math.random() * 2.5,
+      });
+    }
+  }
+
+  update() {
+    this.age++;
+    for (const p of this.pts) {
+      p.x += p.vx; p.y += p.vy;
+      p.vx *= 0.91; p.vy *= 0.91;
+    }
+  }
+
+  draw() {
+    const alpha = Math.max(0, 1 - this.age / this.dur);
+    const scale = 1 + this.age * 0.045;
+    ctx.save();
+
+    // Expanding rings
+    ctx.lineWidth   = 1.4;
+    ctx.strokeStyle = hsla(this.color, alpha * 0.7);
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r * scale, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r * 0.55 * scale, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Particles
+    ctx.fillStyle = hsla(this.color, alpha);
+    for (const p of this.pts) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.pr * (1 - this.age / this.dur * 0.6), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  done() { return this.age >= this.dur; }
+}
+
+// ── Scene ─────────────────────────────────────────────────────────────────────
+
+const bubbles = [];
+const effects = [];
+const TARGET  = 8;
+let lastSpawn = 0;
+
+for (let i = 0; i < 5; i++) bubbles.push(new Bubble(true));
+
+function pop(px, py) {
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i];
+    if (b.contains(px, py)) {
+      effects.push(new PopEffect(b.x, b.y, b.r, b.color));
+      playPop(b.r);
+      bubbles.splice(i, 1);
+      break;
+    }
+  }
+}
+
+canvas.addEventListener('click', e => pop(e.clientX, e.clientY));
+
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) pop(t.clientX, t.clientY);
+}, { passive: false });
+
+function loop(ts) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Spawn
+  const spawnGap = bubbles.length < 3 ? 800 : 1800;
+  if ((ts - lastSpawn > spawnGap) && bubbles.length < TARGET) {
+    bubbles.push(new Bubble());
+    lastSpawn = ts;
+  }
+
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    bubbles[i].update();
+    bubbles[i].draw();
+    if (bubbles[i].offscreen()) bubbles.splice(i, 1);
+  }
+
+  for (let i = effects.length - 1; i >= 0; i--) {
+    effects[i].update();
+    effects[i].draw();
+    if (effects[i].done()) effects.splice(i, 1);
+  }
+
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
