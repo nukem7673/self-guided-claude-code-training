@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-guided Claude Code training: build your own kit, and learn to use it</title>
+<meta name="description" content="A free, self-paced course. Claude coaches you through nine small builds, and you finish with your own Claude Code toolkit and the know-how to use it.">
+<meta property="og:title" content="Self-guided Claude Code training">
+<meta property="og:description" content="A kit is no good if you don't know how to use it. Nine small builds, coached by Claude. Free download.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#101640">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23FF6B9A'/%3E%3Ccircle cx='11' cy='11' r='3.5' fill='white' fill-opacity='.7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1A1D3A;
+    --ink-soft: #4A4F72;
+    --paper: #F3F5FA;
+    --line: #D5DAEA;
+    --ultra: #2337C6;
+    --ultra-deep: #18279A;
+    --night: #101640;
+    --pink: #FF6B9A;
+    --yellow: #FFC94A;
+    --teal: #4FD1C5;
+    --violet: #8B7CFF;
+    --display: "Rubik", system-ui, sans-serif;
+    --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+  a { color: var(--ultra); text-underline-offset: 0.18em; }
+  a:hover { color: var(--ultra-deep); }
+  :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 4px; }
+
+  /* Hero: the bubble field */
+  .hero {
+    position: relative;
+    min-height: 88svh;
+    background: var(--night);
+    color: #fff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; cursor: pointer; }
+  .hero-inner {
+    position: relative;
+    pointer-events: none;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: min(100% - 3rem, 72rem);
+    margin: 0 auto;
+    padding: 0 0 6rem;
+  }
+  .hero-inner a, .hero-inner button { pointer-events: auto; }
+  .site-name {
+    position: relative;
+    width: min(100% - 3rem, 72rem);
+    margin: 0 auto;
+    padding: 1.5rem 0 2.5rem;
+    pointer-events: none;
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 1rem;
+    color: rgba(255,255,255,.82);
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 6vw, 4.6rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin: 0 0 1.5rem;
+    max-width: 14ch;
+    text-wrap: balance;
+  }
+  .lede {
+    font-size: clamp(1.125rem, 1.6vw, 1.3rem);
+    line-height: 1.55;
+    max-width: 36rem;
+    margin: 0 0 2.25rem;
+    color: rgba(255,255,255,.92);
+    text-shadow: 0 1px 14px rgba(16,22,64,.95), 0 0 4px rgba(16,22,64,.8);
+  }
+  .fineprint, .pop-hint { text-shadow: 0 0 10px rgba(16,22,64,.95); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; }
+  .btn {
+    display: inline-block;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.125rem;
+    text-decoration: none;
+    padding: 0.95rem 1.6rem;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--night);
+    transition: transform .12s ease;
+  }
+  .btn:hover { color: var(--night); transform: translateY(-1px); }
+  .btn:active { transform: translateY(1px); }
+  .hero .text-link { color: #fff; font-weight: 700; }
+  .hero .text-link:hover { color: var(--yellow); }
+  .fineprint { margin: 1rem 0 0; font-size: 0.95rem; color: rgba(255,255,255,.7); }
+  .pop-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 1.5rem;
+    transform: translateX(-50%);
+    width: min(100% - 3rem, 72rem);
+    margin: 0;
+    font-size: 0.95rem;
+    color: rgba(255,255,255,.72);
+    pointer-events: none;
+  }
+  .pop-hint strong { color: #fff; }
+
+  /* Paper sections */
+  main { width: min(100% - 3rem, 72rem); margin: 0 auto; }
+  section { padding: 5.5rem 0 0; }
+  section:last-of-type { padding-bottom: 5.5rem; }
+  h2 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0 0 1.5rem;
+    max-width: 22ch;
+  }
+  h3 { font-family: var(--display); font-weight: 700; font-size: 1.25rem; line-height: 1.25; margin: 0 0 .5rem; }
+  .prose { max-width: 40rem; }
+  .prose p { margin: 0 0 1.1rem; }
+  .big-quote {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    max-width: 34rem;
+    margin: 0 0 1.75rem;
+  }
+
+  .steps { list-style: none; padding: 0; margin: 2.5rem 0 0; display: grid; gap: 1.75rem 3rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); counter-reset: step; }
+  .steps li { counter-increment: step; position: relative; padding-left: 3.25rem; }
+  .steps li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: -0.1rem;
+    width: 2.3rem; height: 2.3rem; border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: var(--display); font-weight: 700; font-size: 1.05rem;
+    background: var(--c, var(--pink)); color: var(--night);
+  }
+  .steps li:nth-child(4n+2) { --c: var(--yellow); }
+  .steps li:nth-child(4n+3) { --c: var(--teal); }
+  .steps li:nth-child(4n+4) { --c: var(--violet); }
+  .steps p { margin: 0; color: var(--ink-soft); }
+
+  /* The ladder */
+  .ladder { list-style: none; margin: 2.5rem 0 0; padding: 0; max-width: 52rem; }
+  .ladder li {
+    display: grid;
+    grid-template-columns: 3.25rem 1fr auto;
+    gap: 0 1.25rem;
+    align-items: baseline;
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .ladder li:last-child { border-bottom: 1px solid var(--line); }
+  .ladder .n { font-family: var(--display); font-weight: 700; font-size: 1.05rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .ladder .what { font-family: var(--display); font-weight: 700; font-size: 1.2rem; }
+  .ladder .adds { display: block; font-family: var(--body); font-weight: 400; font-size: 1rem; color: var(--ink-soft); margin-top: .15rem; }
+  .ladder .time { font-size: 0.95rem; color: var(--ink-soft); white-space: nowrap; }
+  .ladder li.grad .what { color: var(--ultra); }
+  .ladder-note { margin: 1.25rem 0 0; color: var(--ink-soft); max-width: 40rem; }
+
+  .who { display: grid; gap: 2rem 3rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin-top: 2.25rem; }
+  .who > div { border-left: 4px solid var(--c); padding-left: 1.25rem; }
+  .who p { margin: 0; color: var(--ink-soft); }
+
+  .prompt {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    margin: .75rem 0 0;
+    padding: .8rem .8rem .8rem 1.1rem;
+    max-width: 34rem;
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    font-weight: 700;
+  }
+  .copy {
+    font: 700 0.95rem var(--display);
+    border: 0; border-radius: 999px;
+    padding: .55rem 1rem;
+    background: var(--ultra); color: #fff; cursor: pointer;
+    flex: none;
+  }
+  .copy:hover { background: var(--ultra-deep); }
+  .start .steps { grid-template-columns: 1fr; max-width: 40rem; }
+  .start .btn { background: var(--ultra); color: #fff; margin-top: .75rem; }
+  .start .btn:hover { background: var(--ultra-deep); color: #fff; }
+  .needs { margin: 2.5rem 0 0; color: var(--ink-soft); max-width: 40rem; }
+
+  footer {
+    background: var(--night);
+    color: rgba(255,255,255,.78);
+    font-size: 0.98rem;
+  }
+  footer .inner { width: min(100% - 3rem, 72rem); margin: 0 auto; padding: 3rem 0; display: grid; gap: .9rem; max-width: 72rem; }
+  footer p { margin: 0; max-width: 46rem; }
+  footer a { color: #fff; }
+  footer a:hover { color: var(--yellow); }
+
+  @media (max-width: 40rem) {
+    body { font-size: 1.0625rem; }
+    section { padding-top: 4rem; }
+    .ladder li { grid-template-columns: 2.5rem 1fr; }
+    .ladder .time { grid-column: 2; margin-top: .25rem; }
+    .prompt { flex-direction: column; align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <canvas id="bubbles" aria-hidden="true"></canvas>
+  <p class="site-name">Self-guided Claude Code training</p>
+  <div class="hero-inner">
+    <h1>A kit is no good if you don't know how to use it.</h1>
+    <p class="lede">This is the #1 skill my coworkers ask me to teach them, so I turned it into a free course. Claude coaches you through nine small builds, and you finish with your own toolkit and the know-how to use it.</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/nukem7673/self-guided-claude-code-training/archive/refs/heads/main.zip">Download the course (.zip)</a>
+      <a class="text-link" href="https://github.com/nukem7673/self-guided-claude-code-training">View on GitHub</a>
+    </div>
+    <p class="fineprint">No GitHub account needed. Free for learning, on your own or at work.</p>
+  </div>
+  <p class="pop-hint"><strong>Go ahead, pop a bubble.</strong> Your first challenge is building an app like this and getting it live on your phone in two hours.</p>
+</header>
+
+<main>
+  <section aria-labelledby="why">
+    <h2 id="why">Why build your own kit</h2>
+    <p class="big-quote">If I handed you a rocket ship, you couldn't fly it to Mars. You couldn't even make it to the Moon.</p>
+    <div class="prose">
+      <p>AI coding kits work the same way. Prompt packs, agent files, and config bundles are everywhere. In the hands of someone who doesn't understand them, they sit unused or quietly make a mess.</p>
+      <p>So let's not set you up for failure. This course doesn't hand you a kit. It walks you through building your own, one piece at a time, on small real apps.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Build something small and ship it</h3><p>The first challenge is a two-hour tap game a baby can play, live at a real URL.</p></li>
+      <li><h3>Claude reviews every round</h3><p>What worked, the single biggest gap, and at most two things to fix. Never a wall of feedback.</p></li>
+      <li><h3>Add one tool to your kit each round</h3><p>A guardrail, a slash command, an agent, a schema, a test. Each one you write yourself.</p></li>
+      <li><h3>Graduate with your own kit</h3><p>Build a new app using only what you made. If your kit holds up, you understand it.</p></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="ladder">
+    <h2 id="ladder">Nine challenges, one new idea at a time</h2>
+    <ol class="ladder">
+      <li><span class="n">01</span><span class="what">Mobile-first tap app<span class="adds">Build it, deploy it, open it on your phone.</span></span><span class="time">2 hours</span></li>
+      <li><span class="n">02</span><span class="what">Polish the artifact<span class="adds">Git, a public repo, and a README that points to the live app.</span></span><span class="time">1 hour</span></li>
+      <li><span class="n">03</span><span class="what">Second tap app<span class="adds">Claude Code as a coding partner. You start a journal of what you learn.</span></span><span class="time">2 hours</span></li>
+      <li><span class="n">04</span><span class="what">Your first guardrail<span class="adds">A pre-commit hook that blocks oversized files before they land.</span></span><span class="time">1 hour</span></li>
+      <li><span class="n">05</span><span class="what">Plan before you build<span class="adds">Your own <code>/route</code> slash command that turns a task into a plan.</span></span><span class="time">3 hours</span></li>
+      <li><span class="n">06</span><span class="what">Your first agent<span class="adds">A specialized front-end agent with its own rules and stopping point.</span></span><span class="time">3 hours</span></li>
+      <li><span class="n">07</span><span class="what">Define a contract<span class="adds">A typed schema that keeps saved data from breaking your app.</span></span><span class="time">3 hours</span></li>
+      <li><span class="n">08</span><span class="what">Catch a regression<span class="adds">A test you prove would catch the bug, so it can't quietly come back.</span></span><span class="time">2 hours</span></li>
+      <li class="grad"><span class="n">09</span><span class="what">Graduation<span class="adds">A brand-new app built with nothing but your own kit.</span></span><span class="time">4 hours</span></li>
+    </ol>
+    <p class="ladder-note">About 21 hours in all, at your own pace. Claude hands you one challenge at a time and won't let you skip ahead.</p>
+  </section>
+
+  <section aria-labelledby="who">
+    <h2 id="who">Built for every level</h2>
+    <div class="who">
+      <div style="--c: var(--pink)"><h3>New to coding, or a vibe coder</h3><p>Start in the Claude desktop app. No terminal needed to begin. Claude checks your setup, explains new terms as they come up, and helps with installs.</p></div>
+      <div style="--c: var(--yellow)"><h3>Somewhere in between</h3><p>That's most people. Claude asks how much coding you've done when you start, and pitches its explanations to match.</p></div>
+      <div style="--c: var(--teal)"><h3>Experienced developer</h3><p>You'll move fast through the first rounds. The payoff is challenges 4 to 9: hooks, commands, agents, schemas, and tests you author and carry into real work.</p></div>
+    </div>
+  </section>
+
+  <section class="start" aria-labelledby="start">
+    <h2 id="start">Get started in five minutes</h2>
+    <ol class="steps">
+      <li><h3>Download the course</h3><p>Unzip it and put the folder somewhere you keep projects.</p><a class="btn" href="https://github.com/nukem7673/self-guided-claude-code-training/archive/refs/heads/main.zip">Download the course (.zip)</a></li>
+      <li><h3>Open it in Claude Code</h3><p>In the Claude desktop app's Code tab, start a session with the course folder selected. Prefer the terminal? Open the folder and run <code>claude</code>.</p></li>
+      <li><h3>Type this to Claude</h3>
+        <div class="prompt"><span id="prompt-text">Read START-HERE.md and get me started.</span><button class="copy" type="button" data-copy="prompt-text">Copy</button></div>
+        <p style="margin-top:.75rem">Claude takes it from there.</p>
+      </li>
+    </ol>
+    <p class="needs">You'll need a Claude account with access to Claude Code (<a href="https://claude.com/pricing">see which plans include it</a>), plus a free GitHub account by challenge 2. Claude helps you set up everything else, like Git and Node.js, when you need it.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <p>Free to take, share, and adapt for non-commercial use, including learning at work, with credit and a link back. Selling it or including it in anything you charge for needs my OK first: <a href="https://github.com/nukem7673/self-guided-claude-code-training/issues/new?title=Commercial%20use">open an issue titled "Commercial use"</a>. What you build while taking the course is yours. Licensed <a href="https://github.com/nukem7673/self-guided-claude-code-training/blob/main/LICENSE">CC BY-NC 4.0</a>.</p>
+    <p>An independent course, not affiliated with or endorsed by Anthropic. Claude and Claude Code are products of Anthropic.</p>
+    <p><a href="https://github.com/nukem7673/self-guided-claude-code-training">View the course on GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // Copy button
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const text = document.getElementById(btn.dataset.copy).textContent;
+      try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+      catch { btn.textContent = 'Select and copy'; }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+    });
+  });
+
+  // Bubble field: tap or click to pop
+  const canvas = document.getElementById('bubbles');
+  const ctx = canvas.getContext('2d');
+  const colors = ['#FF6B9A', '#FFC94A', '#4FD1C5', '#8B7CFF'];
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h, dpr, bubbles = [], bits = [];
+
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function make(anywhere) {
+    const r = 14 + Math.random() * (w < 640 ? 26 : 40);
+    const wide = w >= 900;
+    const x = wide && Math.random() < 0.8 ? w * (0.52 + Math.random() * 0.48) : Math.random() * w;
+    return {
+      x,
+      y: anywhere ? Math.random() * h : h + r + Math.random() * h * 0.3,
+      r, c: colors[Math.floor(Math.random() * colors.length)],
+      vy: 0.25 + Math.random() * 0.55,
+      sway: Math.random() * Math.PI * 2,
+    };
+  }
+  function fill() {
+    const target = Math.round(Math.min(34, Math.max(14, (w * h) / 32000)));
+    bubbles = Array.from({ length: target }, () => make(true));
+  }
+  function drawBubble(b) {
+    ctx.globalAlpha = w >= 900 ? 0.55 : 0.4;
+    ctx.fillStyle = b.c;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    for (const b of bubbles) {
+      if (!still) {
+        b.y -= b.vy; b.sway += 0.012; b.x += Math.sin(b.sway) * 0.35;
+        if (b.y < -b.r) Object.assign(b, make(false));
+      }
+      drawBubble(b);
+    }
+    for (let i = bits.length - 1; i >= 0; i--) {
+      const p = bits[i];
+      p.x += p.vx; p.y += p.vy; p.life -= 1;
+      ctx.globalAlpha = Math.max(p.life / 26, 0);
+      ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+      if (p.life <= 0) bits.splice(i, 1);
+    }
+    ctx.globalAlpha = 1;
+    if (!still || bits.length) requestAnimationFrame(frame);
+  }
+  function pop(x, y) {
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i];
+      if ((x - b.x) ** 2 + (y - b.y) ** 2 <= (b.r + 8) ** 2) {
+        if (!still) {
+          for (let k = 0; k < 10; k++) {
+            const a = (k / 10) * Math.PI * 2;
+            bits.push({ x: b.x, y: b.y, vx: Math.cos(a) * 2.4, vy: Math.sin(a) * 2.4, c: b.c, life: 26 });
+          }
+        }
+        bubbles[i] = make(false);
+        if (still) { bubbles[i] = make(true); }
+        frame();
+        return;
+      }
+    }
+  }
+  canvas.addEventListener('pointerdown', e => {
+    const r = canvas.getBoundingClientRect();
+    pop(e.clientX - r.left, e.clientY - r.top);
+  });
+  window.addEventListener('resize', () => { size(); if (still) frame(); });
+  size(); fill(); frame();
+})();
+</script>
+</body>
+</html>
